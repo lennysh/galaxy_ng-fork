@@ -89,6 +89,68 @@ class TestContainerRegistryRemoteViewset(BaseTestCase):
         response = self.client.put(url, {'name' : updated_name}, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_create_registry_rejects_non_http_url(self):
+        url = get_current_ui_url('execution-environments-registry-list')
+        self.client.force_authenticate(user=self.admin_user)
+        for bad_url in ('javascript:alert(1)', 'ftp://ftp.example.com', 'not a url', 'http://'):
+            response = self.client.post(
+                url, {'name': 'registry_bad_url', 'url': bad_url}, format='json')
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_update_registry_rejects_non_http_url(self):
+        id = self.create_registry_remote('registry_to_update')
+        url = get_current_ui_url('execution-environments-registry-detail', kwargs={'id': id})
+        self.client.force_authenticate(user=self.admin_user)
+        response = self.client.put(
+            url,
+            {'name': 'registry_to_update', 'url': 'javascript:alert(1)'},
+            format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_create_registry_accepts_scheme_less_url(self):
+        # AAP-98865: bare hostnames are a long-standing supported input format
+        # (ansible.hub collection playbooks send "registry.redhat.io"; the RBAC
+        # integration suite sends bare placeholder hosts). Regression guard for
+        # the CI failures those caused when validation was first added.
+        url = get_current_ui_url('execution-environments-registry-list')
+        self.client.force_authenticate(user=self.admin_user)
+        for good_url in ('registry.redhat.io', 'localhost:5001', 'quay.io/'):
+            response = self.client.post(
+                url,
+                {'name': f'registry_schemeless_{good_url[:6]}', 'url': good_url},
+                format='json')
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_create_registry_rejects_invalid_proxy_url(self):
+        url = get_current_ui_url('execution-environments-registry-list')
+        self.client.force_authenticate(user=self.admin_user)
+        response = self.client.post(
+            url,
+            {'name': 'registry_bad_proxy', 'url': 'https://example.com',
+             'proxy_url': 'javascript:alert(1)'},
+            format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_create_registry_accepts_valid_proxy_url(self):
+        url = get_current_ui_url('execution-environments-registry-list')
+        self.client.force_authenticate(user=self.admin_user)
+        for i, good_proxy in enumerate(('http://proxy.example.com:3128', 'proxy.corp:3128')):
+            response = self.client.post(
+                url,
+                {'name': f'registry_good_proxy_{i}',
+                 'url': 'https://example.com',
+                 'proxy_url': good_proxy},
+                format='json')
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_create_registry_rejects_invalid_name(self):
+        url = get_current_ui_url('execution-environments-registry-list')
+        self.client.force_authenticate(user=self.admin_user)
+        for bad_name in ('"><img src/onerror=alert(1)>', '../../etc/passwd', 'name with space'):
+            response = self.client.post(
+                url, {'name': bad_name, 'url': 'https://example.com'}, format='json')
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_delete_registry_remote(self):
         name = 'registry_to_delete'
         id = self.create_registry_remote(name)
