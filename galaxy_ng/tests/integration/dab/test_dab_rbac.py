@@ -140,10 +140,11 @@ def test_dab_rbac_repository_owner_by_user_or_team(
         }
         gc.post('_ui/v2/role_team_assignments/', body=payload)
 
-    # change the name ..
+    # change the description -- repository names are immutable after creation
+    # (AAP-98865), so the update-permission proof uses a mutable field
     change_task = ugc.patch(
         repo_data['pulp_href'],
-        body=json.dumps({"name": repo_name + "foo"})
+        body=json.dumps({"description": "updated by owner"})
     )
     result = wait_for_task(ugc, change_task)
     assert result['state'] == 'completed'

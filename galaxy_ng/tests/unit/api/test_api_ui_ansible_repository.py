@@ -98,22 +98,25 @@ class TestAnsibleRepositoryViewSet(BaseTestCase):
         self.assertNotEqual(response.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
         self.assertEqual(AnsibleRepository.objects.filter(name='race_create_repo').count(), 1)
 
-    def test_db_unique_conflict_on_rename_returns_400_not_500(self, mock_get_setting):
-        AnsibleRepository.objects.create(name='race_rename_taken')
+    def test_rename_returns_400_name_cannot_be_changed(self, mock_get_setting):
+        # AAP-98865: repository names are immutable after creation, matching
+        # the read-only contract the UI already enforces. Renaming to a free
+        # name is rejected during validation, before any update task is
+        # dispatched (renaming to a taken name is rejected even earlier by
+        # the name-uniqueness validator).
         AnsibleRepository.objects.create(name='race_rename_other')
-        with mock.patch(
-            'galaxy_ng.app.api.utils.validate_unique_pulp_resource_name',
-            return_value=None,
-        ):
-            response = self.client.patch(
-                self._detail_url('race_rename_other'),
-                {"name": "race_rename_taken"},
-                format='json',
-            )
+        response = self.client.patch(
+            self._detail_url('race_rename_other'),
+            {"name": "race_rename_free"},
+            format='json',
+        )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.data)
-        self.assertNotEqual(response.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
-        self.assertEqual(AnsibleRepository.objects.filter(name='race_rename_taken').count(), 1)
+        self.assertEqual(
+            response.data['errors'][0]['detail'], 'Name cannot be changed.')
+        self.assertEqual(
+            response.data['errors'][0]['source']['parameter'], 'name')
         self.assertTrue(AnsibleRepository.objects.filter(name='race_rename_other').exists())
+        self.assertFalse(AnsibleRepository.objects.filter(name='race_rename_free').exists())
 
     def _detail_url(self, name):
         return reverse('galaxy:api:ui:v1:repositories-detail', kwargs={'name': name})

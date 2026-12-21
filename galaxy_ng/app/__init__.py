@@ -34,6 +34,7 @@ class PulpGalaxyPluginAppConfig(PulpPluginAppConfig):
 
         add_required_dab_attributes_to_models()
         fix_charfield_max_length_for_dab_check()
+        enforce_ansible_repository_name_immutability()
 
 
 def protect_pulpcore_status_view():
@@ -247,3 +248,49 @@ def fix_charfield_max_length_for_dab_check():
                     f"Patched {model_name}.{field.name} CharField max_length "
                     f"to {field.max_length} for DAB compatibility"
                 )
+
+
+def enforce_ansible_repository_name_immutability():
+    """AAP-98865: Repository `name` is read-only in the UI after creation, but
+    direct PATCH requests to the Pulp API renamed ansible repositories,
+    bypassing the UI restriction. Enforce the same contract server-side:
+    renaming via the API is rejected with HTTP 400 during request validation
+    (before Pulp dispatches its async update task), while sending the
+    unchanged name stays accepted. This mirrors the "Name cannot be changed."
+    check ContainerRemoteSerializer already enforces for container remotes.
+
+    The original serializer class is patched rather than subclassed because
+    Pulp resolves serializers by class name from the plugin's
+    named_serializers registry when dispatching async update tasks, and the
+    viewset, registry, and task must all stay on the same class. The patched
+    validate() runs at both request validation and task re-validation. Since
+    galaxy's AnsibleRepositoryDetailSerializer (the /_ui/v1/repositories/
+    endpoint) subclasses this serializer and chains validate() through
+    super(), the immutability contract is enforced on both API surfaces.
+    """
+    from django.utils.translation import gettext_lazy as _
+    from rest_framework import serializers as drf_serializers
+
+    from pulp_ansible.app import serializers as pulp_ansible_serializers
+
+    serializer_class = pulp_ansible_serializers.AnsibleRepositorySerializer
+
+    if getattr(serializer_class, "_galaxy_name_immutable", False):
+        return
+
+    upstream_validate = serializer_class.validate
+
+    def validate(self, attrs):
+        attrs = upstream_validate(self, attrs)
+        if (
+            self.instance is not None
+            and "name" in attrs
+            and attrs["name"] != self.instance.name
+        ):
+            raise drf_serializers.ValidationError(
+                detail={"name": _("Name cannot be changed.")}
+            )
+        return attrs
+
+    serializer_class.validate = validate
+    serializer_class._galaxy_name_immutable = True
