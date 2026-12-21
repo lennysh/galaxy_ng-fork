@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -1468,7 +1468,7 @@ requires-dist = [
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "pulp-ansible", specifier = ">=0.30.4,<0.31" },
     { name = "pulp-container", specifier = ">=2.27.14,<2.28" },
-    { name = "pulpcore", specifier = ">=3.105.31,<3.106" },
+    { name = "pulpcore", specifier = ">=3.105.32,<3.106" },
     { name = "pyasn1", specifier = ">=0.6.4" },
     { name = "pyjwt", extras = ["crypto"], specifier = ">=2.14.0" },
     { name = "pyopenssl", specifier = ">=25.3.0" },
@@ -2555,7 +2555,7 @@ wheels = [
 
 [[package]]
 name = "pulpcore"
-version = "3.105.31"
+version = "3.105.32"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiodns" },
@@ -2599,9 +2599,9 @@ dependencies = [
     { name = "whitenoise" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ca/f2/a338ed1e182d5b6b470ed32117831774b9525e5117aaa274e44fb40147e2/pulpcore-3.105.31.tar.gz", hash = "sha256:2f36dcf6144289ed4a177d2046776c02f52190b86ba500c35bb59ab5cd818918", size = 677026, upload-time = "2026-12-16T15:55:53.725Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/83/ae/8c16d7b339d3c2e328d64a280462ce2ece961dbf66f6f797e7670d070f6b/pulpcore-3.105.32.tar.gz", hash = "sha256:7a89295e77cd83ec1c051b5f8c523b59859f620caf93c45cb29e92c1cca5281b", size = 677213, upload-time = "2026-12-17T17:39:03.495Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/15/6e/7ba7876a89f3cbde4c9395f82d26e6ed04c0477feecca640707ff3e5e4fe/pulpcore-3.105.31-py3-none-any.whl", hash = "sha256:318760cb1d5999ea43965a12fea21c259314db46913c77be23b09f687148bb16", size = 769018, upload-time = "2026-12-16T15:55:51.887Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/bb/2e396ebda2a37111056f92c96c9328015edad43b7d4bdedd854bb8728515/pulpcore-3.105.32-py3-none-any.whl", hash = "sha256:a7105e401827775b5ba1697a432a3c2d91e08f2b75f4c846cea3216db8f24d06", size = 769028, upload-time = "2026-12-17T17:39:02.082Z" },
 ]
 
 [[package]]
