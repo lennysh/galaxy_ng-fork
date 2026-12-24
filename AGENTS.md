@@ -14,6 +14,10 @@ Onboarding guide for AI agents working in the galaxy\_ng repository. This docume
 | [docs/testing-guidelines.md](docs/testing-guidelines.md) | Unit and integration test structure, BaseTestCase usage, settings overrides, mocking patterns, markers, and fixtures |
 | [docs/integration-guidelines.md](docs/integration-guidelines.md) | Pulp task dispatch rules, sync patterns, signal handler conventions, external service integration, and metrics |
 
+## Local Personal Instructions
+
+If `AGENTS.local.md` (or `CLAUDE.local.md`) exists beside this file, you must read it before starting any work — it holds checkout-specific rules from the developer. It is gitignored and never committed. If it does not exist, there is nothing more to do.
+
 ## Project Identity
 
 Galaxy NG is a **Pulp plugin**, not a standalone Django application. This distinction affects nearly everything: how settings are loaded, how models inherit, how tasks run, and how URLs are registered. The Django app label is `"galaxy"`, the app lives at `galaxy_ng.app`, and it is registered as a Pulp plugin via the `pulpcore.plugin` entry point in `pyproject.toml`.

@@ -128,5 +128,7 @@ tmp/
 # Shell plus from container run saves a session
 .ipython
 
-# Personal Claude overrides
+# Personal agent overrides (see AGENTS.md, "Local Personal Instructions")
+AGENTS.local
+AGENTS.local.md
 CLAUDE.local.md
